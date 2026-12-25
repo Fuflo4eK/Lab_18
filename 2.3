@@ -1,0 +1,58 @@
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+
+// Вспомогательная функция для подсчета реального числа символов (с учетом UTF-8)
+int utf8_strlen(const char* s) {
+    int len = 0;
+    while (*s) {
+        if ((*s & 0xC0) != 0x80) len++;
+        s++;
+    }
+    return len;
+}
+
+// Функция печати строки по центру ширины 80 символов с заполнением '*'
+void print_centered(const char* text) {
+    int width = 80;
+    int text_len = utf8_strlen(text);
+    int left_stars = (width - text_len) / 2;
+    int right_stars = width - text_len - left_stars;
+
+    for (int i = 0; i < left_stars; i++) putchar('*');
+    printf("%s", text);
+    for (int i = 0; i < right_stars; i++) putchar('*');
+    putchar('\n');
+}
+
+int main() {
+    struct tm *mytime;
+    time_t t;
+    char line1[128], line2[128];
+
+    const char* days[] = {
+        "Воскресенье", "Понедельник", "Вторник", 
+        "Среда", "Четверг", "Пятница", "Суббота"
+    };
+
+    t = time(NULL);
+    mytime = localtime(&t);
+
+    // Подготовка строк с помощью sprintf() (с пробелами по краям для отступа от звездочек)
+    sprintf(line1, " Московское время %02d:%02d:%02d ", 
+            mytime->tm_hour, mytime->tm_min, mytime->tm_sec);
+    sprintf(line2, " День недели: %s ", days[mytime->tm_wday]);
+
+    // Вывод прямоугольного окна высотой 10 строк и шириной 80 символов
+    for (int row = 1; row <= 10; row++) {
+        if (row == 5) {
+            print_centered(line1); // 5-я строка: время по центру
+        } else if (row == 6) {
+            print_centered(line2); // 6-я строка: день недели по центру
+        } else {
+            print_centered("");    // Остальные 8 строк полностью заполнены '*'
+        }
+    }
+
+    return 0;
+}
