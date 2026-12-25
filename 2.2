@@ -1,0 +1,25 @@
+#include <stdio.h>
+#include <time.h>
+
+int main() {
+    struct tm *mytime;
+    time_t t;
+    char buffer[128]; // Буфер для формирования строки
+
+    const char* days[] = {
+        "Воскресенье", "Понедельник", "Вторник", 
+        "Среда", "Четверг", "Пятница", "Суббота"
+    };
+
+    t = time(NULL);
+    mytime = localtime(&t);
+
+    // Формируем единую строку в массив buffer
+    sprintf(buffer, "Московское время %02d:%02d:%02d | День недели: %s", 
+            mytime->tm_hour, mytime->tm_min, mytime->tm_sec, days[mytime->tm_wday]);
+
+    // Выводим готовую строку на экран
+    printf("%s\n", buffer);
+
+    return 0;
+}
