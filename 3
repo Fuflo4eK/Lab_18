@@ -1,0 +1,65 @@
+#include <stdio.h>
+#include <string.h>
+
+// Вспомогательная структура для даты
+typedef struct {
+    int day;
+    int month;
+    int year;
+} Date;
+
+// Структура "Товар" согласно Варианту 13
+typedef struct {
+    char name[50];      // Наименование
+    Date prod_date;     // Дата производства
+    int shelf_life;     // Срок годности (в днях)
+    float price;        // Цена
+    char batch_num[20]; // № серии
+} Product;
+
+// Функция определения количества дней в месяце (с учетом високосного года)
+int days_in_month(int month, int year) {
+    int days[] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if (month == 2 && ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0))) {
+        return 29;
+    }
+    return days[month];
+}
+
+// Функция вычисления конечной даты применения (прибавление дней к дате)
+Date calc_expiry_date(Date start, int add_days) {
+    Date res = start;
+    res.day += add_days;
+
+    while (res.day > days_in_month(res.month, res.year)) {
+        res.day -= days_in_month(res.month, res.year);
+        res.month++;
+        if (res.month > 12) {
+            res.month = 1;
+            res.year++;
+        }
+    }
+    return res;
+}
+
+int main() {
+    // Массив из 5 записей о товарах
+    Product items[5] = {
+        {"Молоко 3.2%",       {20, 12, 2026}, 14,  89.50,  "A-102"},
+        {"Сыр Российский",    {10, 11, 2026}, 60,  640.00, "B-405"},
+        {"Йогурт клубничный", {22, 12, 2026}, 21,  55.00,  "C-118"},
+        {"Хлеб Бородинский",  {25, 12, 2026}, 5,   48.90,  "D-901"},
+        {"Консервы рыбные",   {15, 5,  2025}, 730, 185.00, "E-777"}
+    };
+    int n = 5;
+
+
+    printf("=== Срок годности товаров ===\n\n");
+    for (int i = 0; i < n; i++) {
+        Date exp = calc_expiry_date(items[i].prod_date, items[i].shelf_life);
+        printf("%-20s | Годен до: %02d.%02d.%d\n", 
+               items[i].name, exp.day, exp.month, exp.year);
+    }
+
+    return 0;
+}
