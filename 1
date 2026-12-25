@@ -1,0 +1,72 @@
+#include <stdio.h>
+#include <math.h>
+
+// 1. Структура, описывающая точку на плоскости
+typedef struct {
+    char name;
+    float x;
+    float y;
+} Point;
+
+// 2. Функция отображения точки
+void put_point(Point z) {
+    printf("point %c (%.1f, %.1f)", z.name, z.x, z.y);
+}
+
+// 3. Функция вычисления декартова расстояния между двумя точками
+float dist(Point z, Point w) {
+    return sqrtf(powf(w.x - z.x, 2) + powf(w.y - z.y, 2));
+}
+
+// 4. Функция получения середины отрезка между двумя точками
+Point midpoint(Point z, Point w, char new_name) {
+    Point m;
+    m.name = new_name;
+    m.x = (z.x + w.x) / 2.0f;
+    m.y = (z.y + w.y) / 2.0f;
+    return m;
+}
+
+// 5*. Функция определения координатной четверти
+int get_quarter(Point z) {
+    if (z.x > 0 && z.y > 0) return 1;
+    if (z.x < 0 && z.y > 0) return 2;
+    if (z.x < 0 && z.y < 0) return 3;
+    if (z.x > 0 && z.y < 0) return 4;
+    return 0; // Точка лежит на оси координат или в начале координат (0, 0)
+}
+
+int main() {
+    Point a, b;
+
+    // Ввод координат первой точки
+    printf("Введите имя и координаты 1-й точки (например: A 2.5 -4.0): ");
+    scanf(" %c %f %f", &a.name, &a.x, &a.y);
+
+    // Ввод координат второй точки
+    printf("Введите имя и координаты 2-й точки (например: B -1.5 6.0): ");
+    scanf(" %c %f %f", &b.name, &b.x, &b.y);
+
+    printf("\nВведенные точки:\n");
+    put_point(a); printf("\n");
+    put_point(b); printf("\n");
+
+    // Вычисление и вывод расстояния
+    printf("\nРасстояние между точками: %.2f\n", dist(a, b));
+
+    // Вычисление и вывод середины отрезка
+    Point mid = midpoint(a, b, 'M');
+    printf("Середина отрезка: ");
+    put_point(mid);
+    printf("\n");
+
+    // Определение четверти для первой точки
+    int q = get_quarter(a);
+    if (q != 0) {
+        printf("Точка %c находится в %d-й координатной четверти.\n", a.name, q);
+    } else {
+        printf("Точка %c лежит на оси координат.\n", a.name);
+    }
+
+    return 0;
+}
